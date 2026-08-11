@@ -63,6 +63,38 @@ clonas el repositorio en otra ruta, actualiza las rutas absolutas de ese fichero
 
 Tests: `npm test` (usa `node --test`, sin dependencias).
 
+## Instalarlo en otro proyecto
+
+Clona el harness una vez, donde quieras:
+
+```bash
+git clone https://github.com/damiangilgonzalez1995/claude-harness.git C:/Users/Usuario/claude-harness
+```
+
+Y en cada proyecto donde lo quieras:
+
+```bash
+node C:/Users/Usuario/claude-harness/scripts/bootstrap.mjs <ruta-del-proyecto>
+```
+
+Eso hace dos cosas en el proyecto destino:
+
+1. Cablea los tres hooks en su `.claude/settings.json`, con rutas absolutas al clon.
+2. Le deja el comando `/harness-skills` con esas mismas rutas ya incrustadas.
+
+Los hooks se cargan **al arrancar la sesion**: abre Claude Code de nuevo en ese proyecto.
+
+El instalador **preserva los hooks que ya tuvieras** en ese `settings.json` y es idempotente:
+ejecutarlo diez veces deja el mismo fichero. Para deshacerlo:
+
+```bash
+node C:/Users/Usuario/claude-harness/scripts/bootstrap.mjs --remove <ruta-del-proyecto>
+```
+
+`--remove` borra solo las entradas del harness, poda los eventos que queden vacios y deja
+intactos tus hooks. Reconoce sus propias entradas por el nombre del script, no por la ruta, asi
+que mover el clon de sitio migra el cableado en vez de duplicarlo.
+
 ## Catalogo de skills
 
 `catalog/` contiene 264 skills tomadas de [rsc-harness](https://github.com/ericrisco/rsc-harness)
