@@ -62,3 +62,31 @@ Abre Claude Code en este repositorio: `.claude/settings.json` ya cablea los tres
 clonas el repositorio en otra ruta, actualiza las rutas absolutas de ese fichero.
 
 Tests: `npm test` (usa `node --test`, sin dependencias).
+
+## Catalogo de skills
+
+`catalog/` contiene 264 skills tomadas de [rsc-harness](https://github.com/ericrisco/rsc-harness)
+de Eric Risco, distribuidas bajo licencia MIT. El texto de la licencia y el aviso de copyright
+se conservan en `catalog/LICENSE-rsc-harness`.
+
+Para instalar en un proyecto solo las que encajan con su stack, ejecuta el comando
+`/harness-skills` dentro de ese proyecto. El flujo es:
+
+1. `scripts/detect.mjs` escanea el repositorio y emite las senales de su stack. Determinista.
+2. `scripts/catalog.mjs` lista lo disponible con sus descripciones. Determinista.
+3. El modelo cruza ambas cosas y propone un maximo de 8 skills, justificando cada una.
+4. Tras tu confirmacion, `scripts/install-skills.mjs` copia los directorios a `.claude/skills/`
+   y anota lo instalado en `.harness-installed.json`.
+
+El juicio del modelo, que es el unico paso no determinista, queda encerrado entre dos piezas
+verificadas: recibe senales comprobadas y devuelve ids que se validan contra el manifiesto antes
+de escribir nada en disco.
+
+El tope de 8 no es una limitacion tecnica: cada skill instalada mete su descripcion en el
+contexto de todas las sesiones de ese proyecto, se use o no.
+
+Desinstalar: `node scripts/install-skills.mjs --remove <destino> <ids>`. Solo borra lo que puso
+el harness; una skill que hayas escrito a mano nunca se toca.
+
+Anadir un detector nuevo es editar `config/detect-signals.json`. No hay que tocar codigo, y hay
+un test que lo comprueba.
