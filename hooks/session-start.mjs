@@ -74,7 +74,8 @@ try {
   }
 
   if (lineas.length > 0) {
-    injectContext(`Estado del proyecto (claude-harness):\n${lineas.join('\n')}\n`);
+    // El nombre sale del destino: el harness puede estar instalado en cualquier proyecto.
+    injectContext(`Estado del proyecto (${path.basename(cwd)}):\n${lineas.join('\n')}\n`);
   }
 } catch {
   // Fail-open: si no se puede calcular el estado, la sesion arranca sin el.

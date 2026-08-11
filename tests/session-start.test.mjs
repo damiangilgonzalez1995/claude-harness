@@ -13,6 +13,14 @@ test('inyecta la rama actual del proyecto', () => {
   assert.match(r.stdout, /Rama actual: \S+/);
 });
 
+test('la etiqueta lleva el nombre del proyecto destino, no el del harness', () => {
+  const proyecto = path.join(tmpdir(), 'proyecto-del-cliente');
+  mkdirSync(proyecto, { recursive: true });
+  writeFileSync(path.join(proyecto, 'CLAUDE.md'), 'linea\n'.repeat(300), 'utf8');
+  const r = ejecutarHook(HOOK, { cwd: proyecto });
+  assert.match(r.stdout, /Estado del proyecto \(proyecto-del-cliente\)/);
+});
+
 test('no inyecta nada cuando toda la configuracion esta desactivada', () => {
   const ruta = path.join(tmpdir(), 'harness-sesion-vacia.json');
   writeFileSync(
