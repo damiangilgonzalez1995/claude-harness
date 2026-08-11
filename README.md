@@ -77,10 +77,11 @@ Y en cada proyecto donde lo quieras:
 node C:/Users/Usuario/claude-harness/scripts/bootstrap.mjs <ruta-del-proyecto>
 ```
 
-Eso hace dos cosas en el proyecto destino:
+Eso hace tres cosas en el proyecto destino:
 
 1. Cablea los tres hooks en su `.claude/settings.json`, con rutas absolutas al clon.
-2. Le deja el comando `/harness-skills` con esas mismas rutas ya incrustadas.
+2. Instala las 12 **skills de proceso** en su `.claude/skills/`.
+3. Le deja el comando `/harness-skills` con esas mismas rutas ya incrustadas.
 
 Los hooks se cargan **al arrancar la sesion**: abre Claude Code de nuevo en ese proyecto.
 
@@ -95,9 +96,22 @@ node C:/Users/Usuario/claude-harness/scripts/bootstrap.mjs --remove <ruta-del-pr
 intactos tus hooks. Reconoce sus propias entradas por el nombre del script, no por la ruta, asi
 que mover el clon de sitio migra el cableado en vez de duplicarlo.
 
+## Dos carriles de skills
+
+| | Skills de proceso (`catalog/core/`) | Skills de stack (`catalog/skills/`) |
+|---|---|---|
+| Que definen | como se trabaja | la tecnologia concreta |
+| Ejemplos | `handoff`, `grilling`, `to-spec`, `implement` | `nextjs`, `postgresdb`, `fastapi` |
+| Cuando se instalan | **siempre**, con `bootstrap.mjs` | solo si el stack las pide |
+| Quien las elige | nadie, van de serie | el modelo, con `/harness-skills` |
+| Cuentan para el tope de 8 | no | si |
+
+Las de proceso son 12 y son propias. Si una tiene el mismo nombre que una del catalogo ajeno
+(`code-review`, `implement`), gana la propia y la ajena deja de ofrecerse.
+
 ## Catalogo de skills
 
-`catalog/` contiene 264 skills tomadas de [rsc-harness](https://github.com/ericrisco/rsc-harness)
+`catalog/skills/` contiene 264 skills tomadas de [rsc-harness](https://github.com/ericrisco/rsc-harness)
 de Eric Risco, distribuidas bajo licencia MIT. El texto de la licencia y el aviso de copyright
 se conservan en `catalog/LICENSE-rsc-harness`.
 

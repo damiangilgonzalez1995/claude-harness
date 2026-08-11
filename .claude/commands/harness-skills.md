@@ -2,7 +2,12 @@
 description: Detecta el stack del proyecto y propone que skills del catalogo instalar
 ---
 
-Instala en este proyecto solo las skills que encajan con lo que hay en el repositorio.
+Instala en este proyecto solo las skills de **stack** que encajan con lo que hay en el
+repositorio.
+
+Las skills de **proceso** (las que definen la forma de trabajar: `handoff`, `code-review`,
+`grilling`, `to-spec`, `implement`...) no se eligen aqui: las instala siempre `bootstrap.mjs`
+en todo proyecto, y ya no aparecen en el catalogo. No compiten por el tope de 8.
 
 El directorio destino es el argumento `$1` si viene, y si no el directorio actual.
 

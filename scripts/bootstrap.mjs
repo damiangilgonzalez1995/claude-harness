@@ -4,7 +4,8 @@
 // Idempotente: reinstalar deja el mismo fichero. Preserva los hooks que ya tuviera el
 // proyecto y tiene inverso (--remove), porque un instalador sin desinstalador es una trampa.
 // Falla cerrado: ante cualquier problema no escribe y lo dice.
-import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -29,6 +30,37 @@ const HOOKS = [
 // Firma que identifica una entrada puesta por este harness, independientemente de donde
 // este clonado: asi un clon movido de sitio se migra en vez de duplicarse.
 const FIRMA = /hooks[\\/](session-start|danger-guard|compact-checkpoint)\.mjs/;
+
+// Las skills de proceso definen la forma de trabajar, no el stack: van siempre, en todo
+// proyecto, y al margen de las que se sugieran por deteccion.
+function skillsDeProceso() {
+  try {
+    return readdirSync(path.join(HARNESS, 'catalog', 'core'), { withFileTypes: true })
+      .filter((entrada) => entrada.isDirectory())
+      .map((entrada) => entrada.name);
+  } catch {
+    return [];
+  }
+}
+
+// Todo lo que instalo el harness en ese proyecto, sean de proceso o de stack: al desinstalar
+// el proyecto tiene que quedar como estaba. Un desinstalador que deja restos es otra trampa.
+function skillsInstaladasPorElHarness() {
+  try {
+    const datos = JSON.parse(
+      readFileSync(path.join(DIR_CLAUDE, 'skills', '.harness-installed.json'), 'utf8'),
+    );
+    return Array.isArray(datos.instaladas) ? datos.instaladas : [];
+  } catch {
+    return [];
+  }
+}
+
+function ejecutarInstalador(argumentos) {
+  execFileSync(process.execPath, [path.join(HARNESS, 'scripts', 'install-skills.mjs'), ...argumentos], {
+    stdio: ['ignore', 'ignore', 'inherit'],
+  });
+}
 
 function leerAjustes() {
   try {
@@ -84,7 +116,13 @@ try {
       writeFileSync(RUTA_AJUSTES, `${JSON.stringify(ajustes, null, 2)}\n`, 'utf8');
     }
     rmSync(RUTA_COMANDO, { force: true });
-    process.stdout.write(`Harness desinstalado de ${destino}\n`);
+    const puestas = skillsInstaladasPorElHarness();
+    if (puestas.length > 0) ejecutarInstalador(['--remove', destino, ...puestas]);
+    process.stdout.write(
+      `Harness desinstalado de ${destino}\n` +
+        `- hooks y comando retirados\n` +
+        `- ${puestas.length} skills desinstaladas\n`,
+    );
     process.exit(0);
   }
 
@@ -93,9 +131,13 @@ try {
   writeFileSync(RUTA_AJUSTES, `${JSON.stringify(ajustes, null, 2)}\n`, 'utf8');
   writeFileSync(RUTA_COMANDO, comandoConRutasAbsolutas(), 'utf8');
 
+  const proceso = skillsDeProceso();
+  if (proceso.length > 0) ejecutarInstalador([destino, ...proceso]);
+
   process.stdout.write(
     `Harness instalado en ${destino}\n` +
       `- 3 hooks cableados en .claude/settings.json\n` +
+      `- ${proceso.length} skills de proceso instaladas en .claude/skills\n` +
       `- comando /harness-skills disponible\n` +
       'Abre una sesion nueva de Claude Code ahi para que se carguen los hooks.\n',
   );

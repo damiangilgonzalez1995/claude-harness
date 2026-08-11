@@ -1,7 +1,7 @@
 // Copia skills del catalogo al proyecto destino, y las desinstala.
 // Falla cerrado: ante un id desconocido no escribe nada. Copia directorios, nunca symlinks:
 // en Windows los symlinks de directorio no son seguidos de forma fiable al descubrir skills.
-import { readFileSync, writeFileSync, existsSync, mkdirSync, cpSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, cpSync, rmSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -36,13 +36,35 @@ function escribirRegistro(instaladas) {
   writeFileSync(RUTA_REGISTRO, JSON.stringify({ instaladas: instaladas.sort() }, null, 2), 'utf8');
 }
 
-function idsDelCatalogo() {
+// Las skills de proceso viven en catalog/core y no estan en el manifiesto: definen la forma de
+// trabajar, no el stack. Van siempre y no compiten por el tope de skills sugeridas.
+function idsDeProceso() {
   try {
-    const datos = JSON.parse(readFileSync(path.join(CATALOGO, 'manifest.json'), 'utf8'));
-    return new Set((datos.skills ?? []).map((s) => s.id));
+    return new Set(
+      readdirSync(path.join(CATALOGO, 'core'), { withFileTypes: true })
+        .filter((entrada) => entrada.isDirectory())
+        .map((entrada) => entrada.name),
+    );
   } catch {
     return new Set();
   }
+}
+
+function idsDelCatalogo() {
+  const ids = idsDeProceso();
+  try {
+    const datos = JSON.parse(readFileSync(path.join(CATALOGO, 'manifest.json'), 'utf8'));
+    for (const skill of datos.skills ?? []) ids.add(skill.id);
+  } catch {
+    // sin manifiesto solo quedan las de proceso
+  }
+  return ids;
+}
+
+// En una colision de nombre gana la skill de proceso: es tuya y la del catalogo ajeno no.
+function origenDe(id) {
+  const propia = path.join(CATALOGO, 'core', id);
+  return existsSync(propia) ? propia : path.join(CATALOGO, 'skills', id);
 }
 
 const registro = leerRegistro();
@@ -86,7 +108,7 @@ if (desconocidos.length > 0) {
 
 const instaladas = [...registro];
 for (const id of ids) {
-  const origen = path.join(CATALOGO, 'skills', id);
+  const origen = origenDe(id);
   const carpeta = path.join(DIR_SKILLS, id);
 
   if (existsSync(carpeta) && !registro.includes(id)) {

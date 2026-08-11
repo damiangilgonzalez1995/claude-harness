@@ -19,6 +19,18 @@ function cargarManifiesto() {
   }
 }
 
+// Las skills de proceso (catalog/core) las instala siempre el bootstrap: no se ofrecen aqui,
+// asi no compiten por el tope de skills sugeridas ni se propone la homonima del catalogo ajeno.
+function idsDeProceso() {
+  try {
+    return readdirSync(path.join(AQUI, '..', 'catalog', 'core'), { withFileTypes: true })
+      .filter((entrada) => entrada.isDirectory())
+      .map((entrada) => entrada.name);
+  } catch {
+    return [];
+  }
+}
+
 function idsInstalados() {
   try {
     return readdirSync(path.join(destino, '.claude', 'skills'), { withFileTypes: true })
@@ -37,8 +49,9 @@ if (modo === '--instaladas') {
   const porId = new Map(manifiesto.map((s) => [s.id, s.description ?? '']));
   salida = instalados.map((id) => ({ id, description: porId.get(id) ?? '' }));
 } else {
+  const proceso = idsDeProceso();
   salida = manifiesto
-    .filter((s) => !instalados.includes(s.id))
+    .filter((s) => !instalados.includes(s.id) && !proceso.includes(s.id))
     .map((s) => ({ id: s.id, description: s.description ?? '' }));
 }
 
