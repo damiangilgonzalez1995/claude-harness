@@ -80,7 +80,7 @@ de política y, por el principio rector, no puede vivir dentro del código del h
   "type": "module",
   "description": "Capa always-on de hooks para Claude Code",
   "scripts": {
-    "test": "node --test tests/"
+    "test": "node --test"
   }
 }
 ```
