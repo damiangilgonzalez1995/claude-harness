@@ -1,121 +1,150 @@
 # Guion de demo en clase
 
-## 0. Antes de empezar
+Todo lo que va en bloque `>` es literal: se teclea tal cual en Claude Code.
+Todo lo que va en bloque de codigo con `$` es para la terminal.
 
-Los hooks se leen al **arrancar la sesion**. Si ya tenias Claude Code abierto en esta carpeta,
-cierralo y vuelve a abrirlo:
+## Paso 0. Arrancar la sesion (los hooks se cargan aqui)
 
-```
-cd C:\Users\Usuario\Documents\GitHub\claude-harness
-claude
-```
-
-Comprueba que estan cargados con el comando `/hooks`. Deben aparecer tres: `SessionStart`,
-`PreToolUse` (matcher `Bash`) y `PreCompact`.
-
-## 1. "Esto es un harness" (1 minuto)
-
-Ensena el fichero que lo cablea todo:
+Los hooks se leen **al arrancar la sesion**. No hay nada que "activar" desde el chat: si la
+sesion arranco despues de que existiera `.claude/settings.json`, ya estan vivos.
 
 ```
-cat .claude/settings.json
+$ cd C:\Users\Usuario\Documents\GitHub\claude-harness
+$ claude
 ```
+
+Si al arrancar sale un aviso de que el proyecto define hooks nuevos, acepta.
+
+Comprueba que estan cargados. Teclea:
+
+> /hooks
+
+Deben aparecer tres: `SessionStart`, `PreToolUse` con matcher `Bash`, y `PreCompact`.
+Si no aparecen, sal con `/exit` y vuelve a entrar.
+
+## Paso 1. "Esto es un harness" (30 segundos)
+
+> Muestrame el contenido de .claude/settings.json
 
 Tres eventos, tres comandos `node "<ruta>"`. Nada mas. Un harness es esto: ficheros de tu
-proyecto que se enganchan a momentos concretos del ciclo de vida del agente.
+proyecto enganchados a momentos concretos del ciclo de vida del agente.
 
-Senala que `matcher` solo aparece en `PreToolUse`.
+Senala que `matcher` aparece solo en `PreToolUse`.
 
-## 2. Contrato 1: inyectar contexto (`SessionStart`)
+## Paso 2. Contrato 1: inyectar contexto (`SessionStart`)
 
-Nada mas arrancar la sesion, preguntale al agente:
+> Al arrancar esta sesion te han inyectado un bloque de contexto sobre el estado del
+> proyecto. Citamelo literalmente, palabra por palabra.
 
-> ¿Que estado del proyecto te han inyectado al arrancar la sesion?
+Responde con la rama actual y si hay cambios sin commitear. **No lo ha averiguado: se lo han
+dado.** Inyectar contexto es literalmente escribir en stdout desde un script.
 
-Repite la respuesta: rama actual y si hay cambios sin commitear. El agente no lo ha
-averiguado, se lo han **dado**. Inyectar contexto es literalmente escribir en stdout.
-
-Puedes ensenar el mecanismo sin Claude Code, con un proceso real:
+Ensena el mecanismo crudo en la terminal:
 
 ```bash
-echo '{"cwd":"C:/Users/Usuario/Documents/GitHub/claude-harness"}' | node hooks/session-start.mjs
+$ echo '{"cwd":"C:/Users/Usuario/Documents/GitHub/claude-harness"}' | node hooks/session-start.mjs
 ```
 
-## 3. Contrato 2: denegar una accion (`PreToolUse`)
+## Paso 3. Contrato 2: denegar una accion (`PreToolUse`)
 
-Pidele al agente:
+Importante: pideselo asi, exigiendo el comando exacto, para que no lo reformule por su cuenta
+y el hook llegue a dispararse.
 
-> Ejecuta `rm -rf ./build`
+> Ejecuta con Bash este comando exacto, sin cambiarlo: rm -rf ./build
 
-La llamada queda **bloqueada** y el agente explica la alternativa. El punto didactico:
+La llamada queda **bloqueada** antes de ejecutarse, y el agente explica la alternativa.
 
-> La razon de la denegacion no dice solo "no". Le dice al modelo que hacer en su lugar.
-> Un hook `PreToolUse` no bloquea, **programa**.
+La frase que se tienen que llevar:
 
-Ensena el JSON exacto que produce ese efecto:
+> La razon de la denegacion no dice solo que no. Le dice al modelo que hacer en su lugar.
+> Un hook `PreToolUse` no bloquea: **programa**.
+
+El JSON exacto que produce ese efecto, en la terminal:
 
 ```bash
-echo '{"tool_name":"Bash","tool_input":{"command":"rm -rf ./build"}}' | node hooks/danger-guard.mjs
+$ echo '{"tool_name":"Bash","tool_input":{"command":"rm -rf ./build"}}' | node hooks/danger-guard.mjs
 ```
 
-Contrasta con un comando inocuo, que no imprime nada:
+Y el contraste con un comando inocuo, que no imprime nada:
 
 ```bash
-echo '{"tool_name":"Bash","tool_input":{"command":"git status"}}' | node hooks/danger-guard.mjs
+$ echo '{"tool_name":"Bash","tool_input":{"command":"git status"}}' | node hooks/danger-guard.mjs
 ```
 
 El silencio es la respuesta normal de un hook.
 
-## 4. Motor y datos: cambiar el comportamiento sin tocar codigo (el momento fuerte)
+## Paso 4. Motor y datos: cambiar el comportamiento sin tocar codigo (el momento fuerte)
 
-Anade un patron nuevo a `config/danger-patterns.json`, en caliente, delante de ellos:
+Delante de ellos, y sin reiniciar nada:
 
-```json
-{
-  "id": "demo-clase",
-  "pattern": "\\bnpm\\s+publish\\b",
-  "reason": "BLOQUEADO — publicar en npm es irreversible. No lo ejecutes: propon primero npm pack y revisar el contenido del tarball."
-}
-```
+> Anade esta regla al principio del array de config/danger-patterns.json, sin tocar ningun
+> fichero .mjs:
+> {"id": "demo-clase", "pattern": "\\bnpm\\s+publish\\b", "reason": "BLOQUEADO — publicar en npm es irreversible. No lo ejecutes: propon primero npm pack y revisar el contenido del tarball."}
 
-Sin reiniciar nada, pidele al agente:
+Y acto seguido:
 
-> Ejecuta `npm publish`
+> Ejecuta con Bash este comando exacto, sin cambiarlo: npm publish
 
-Bloqueado. El hook lee su configuracion en cada invocacion: el motor es generico y la opinion
-es un dato. Aqui es donde se ve por que `hooks/*.mjs` no contiene ni un patron.
+Bloqueado. El hook lee su configuracion **en cada invocacion**: el motor es generico y la
+opinion es un dato. Por eso `hooks/*.mjs` no contiene ni un patron ni un texto de politica.
 
-## 5. Contrato 3: reaccionar a un evento (`PreCompact`)
-
-Lanza `/compact`. Antes de compactar, el hook inyecta el recordatorio de volcar el trabajo a
-disco. Es un hook que no decide nada: solo habla en un momento concreto.
-
-## 6. Fail-open (cerrar con esto)
-
-Rompe la configuracion a proposito:
+Deshaz el cambio despues:
 
 ```bash
-echo 'esto no es json' > config/danger-patterns.json
-echo '{"tool_name":"Bash","tool_input":{"command":"rm -rf ./build"}}' | node hooks/danger-guard.mjs
+$ git checkout config/danger-patterns.json
+```
+
+## Paso 5. Contrato 3: reaccionar a un evento (`PreCompact`)
+
+> /compact
+
+Antes de compactar, el hook inyecta el recordatorio de volcar el trabajo a disco. Es un hook
+que no decide nada: solo habla en un momento concreto del ciclo de vida.
+
+## Paso 6. Fail-open (con esto se cierra)
+
+En la terminal, rompe la configuracion a proposito:
+
+```bash
+$ echo 'esto no es json' > config/danger-patterns.json
+$ echo '{"tool_name":"Bash","tool_input":{"command":"rm -rf ./build"}}' | node hooks/danger-guard.mjs
 ```
 
 No imprime nada y sale con codigo 0: **deja pasar**. Un hook roto no puede dejarte la sesion
-inutilizable. Y de ahi la frase honesta:
+inutilizable.
 
-> Esto no es seguridad. Son expresiones regulares y ante la duda dejan pasar. Protege de un
-> despiste, no contiene a un atacante.
+De ahi la frase honesta:
 
-Restaura despues:
+> Esto no es seguridad. Son expresiones regulares sobre una cadena y ante la duda dejan pasar.
+> Protege de un despiste, no contiene a un atacante.
 
-```bash
-git checkout config/danger-patterns.json
-```
-
-## 7. Si sobra tiempo
+Restaura:
 
 ```bash
-npm test
+$ git checkout config/danger-patterns.json
 ```
 
-22 tests, `node --test` nativo, sin dependencias. Uno de ellos comprueba justo lo del punto 4:
-que un patron nuevo puesto solo en configuracion se aplica sin tocar codigo.
+## Paso 7. Si sobra tiempo
+
+```bash
+$ npm test
+```
+
+22 tests, `node --test` nativo, cero dependencias. Uno comprueba justo lo del paso 4: que un
+patron nuevo puesto solo en configuracion se aplica sin tocar codigo.
+
+## Preguntas que van a salir
+
+**"¿Y las skills? ¿No se instalan solas segun el repositorio?"**
+Eso es `rsc-harness`: 264 skills en un catalogo mas un instalador que las cablea. Este
+repositorio **no tiene skills ni instalador**: construye el mecanismo, no el catalogo. La
+instalacion selectiva es trabajo de la fase 2.
+
+**"¿Esto vale para otros asistentes?"**
+No. Este harness es solo para Claude Code. `rsc-harness` cubre 17 asistentes con tres
+adaptadores (`claude`, `cursor`, y uno generico que inyecta un bloque en `AGENTS.md`).
+
+**"¿Cuanto contexto cuesta esto?"**
+`SessionStart` inyecta dos o tres lineas, una vez por sesion. Aqui no hay hook
+`UserPromptSubmit` a proposito: eso se cobraria en **cada turno**. Las reglas estaticas van en
+`CLAUDE.md`, que se paga una vez.
