@@ -1,0 +1,51 @@
+{
+  "npm": {
+    "next": { "frameworks": ["next", "react"], "lenguajes": ["js"] },
+    "react": { "frameworks": ["react"], "lenguajes": ["js"] },
+    "vue": { "frameworks": ["vue"], "lenguajes": ["js"] },
+    "svelte": { "frameworks": ["svelte"], "lenguajes": ["js"] },
+    "@angular/core": { "frameworks": ["angular"], "lenguajes": ["ts"] },
+    "astro": { "frameworks": ["astro"], "lenguajes": ["js"] },
+    "express": { "frameworks": ["express"], "lenguajes": ["js"] },
+    "@nestjs/core": { "frameworks": ["nestjs"], "lenguajes": ["ts"] },
+    "tailwindcss": { "frameworks": ["tailwind"] },
+    "typescript": { "lenguajes": ["ts"] },
+    "vitest": { "frameworks": ["vitest"] },
+    "jest": { "frameworks": ["jest"] },
+    "playwright": { "frameworks": ["playwright"] },
+    "@playwright/test": { "frameworks": ["playwright"] },
+    "prisma": { "db": ["prisma"] },
+    "pg": { "db": ["postgres"] },
+    "mongoose": { "db": ["mongodb"] },
+    "redis": { "db": ["redis"] }
+  },
+  "python": {
+    "fastapi": { "frameworks": ["fastapi"] },
+    "django": { "frameworks": ["django"] },
+    "flask": { "frameworks": ["flask"] },
+    "pandas": { "frameworks": ["pandas"] },
+    "polars": { "frameworks": ["polars"] },
+    "pytest": { "frameworks": ["pytest"] },
+    "sqlalchemy": { "db": ["sql"] },
+    "psycopg2": { "db": ["postgres"] },
+    "psycopg": { "db": ["postgres"] },
+    "langchain": { "frameworks": ["langchain"] },
+    "streamlit": { "frameworks": ["streamlit"] }
+  },
+  "ficheros": {
+    "package.json": { "gestores": ["npm"] },
+    "pnpm-lock.yaml": { "gestores": ["pnpm"] },
+    "yarn.lock": { "gestores": ["yarn"] },
+    "tsconfig.json": { "lenguajes": ["ts"] },
+    "requirements.txt": { "lenguajes": ["python"], "gestores": ["pip"] },
+    "pyproject.toml": { "lenguajes": ["python"] },
+    "go.mod": { "lenguajes": ["go"] },
+    "Cargo.toml": { "lenguajes": ["rust"] },
+    "Dockerfile": { "infra": ["docker"] },
+    "docker-compose.yml": { "infra": ["docker"] },
+    "docker-compose.yaml": { "infra": ["docker"] },
+    "terraform": { "infra": ["terraform"] },
+    ".github/workflows": { "ci": ["github-actions"] },
+    ".gitlab-ci.yml": { "ci": ["gitlab-ci"] }
+  }
+}

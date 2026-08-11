@@ -9,7 +9,8 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 export function ejecutarHook(rutaRelativa, entrada, opciones = {}) {
   const cuerpo =
     entrada === undefined ? '' : typeof entrada === 'string' ? entrada : JSON.stringify(entrada);
-  const resultado = spawnSync(process.execPath, [path.join(RAIZ, rutaRelativa)], {
+  const argumentos = [path.join(RAIZ, rutaRelativa), ...(opciones.args ?? [])];
+  const resultado = spawnSync(process.execPath, argumentos, {
     input: cuerpo,
     encoding: 'utf8',
     env: { ...process.env, ...(opciones.env ?? {}) },
