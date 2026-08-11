@@ -1,0 +1,22 @@
+[
+  {
+    "id": "rm-recursivo-forzado",
+    "pattern": "\\brm\\b[^\\n]*(-[a-zA-Z]*r[a-zA-Z]*f|-[a-zA-Z]*f[a-zA-Z]*r|-r\\s+-f|-f\\s+-r)",
+    "reason": "BLOQUEADO — borrado recursivo forzado. No lo ejecutes. Explica el riesgo y propon una alternativa acotada: nombra las rutas exactas, lista primero lo que se borraria, o mueve a una carpeta temporal en vez de borrar."
+  },
+  {
+    "id": "git-push-forzado",
+    "pattern": "\\bgit\\s+push\\b[^\\n]*(--force\\b|-f\\b)",
+    "reason": "BLOQUEADO — push forzado. No lo ejecutes. Reescribe la historia remota solo si el usuario lo pide de forma explicita; mientras tanto propon --force-with-lease sobre una rama que no sea la principal, o un commit nuevo que revierta."
+  },
+  {
+    "id": "git-reset-hard",
+    "pattern": "\\bgit\\s+reset\\b[^\\n]*--hard\\b",
+    "reason": "BLOQUEADO — reset --hard descarta trabajo sin recuperacion facil. No lo ejecutes. Propon primero git stash o una rama de respaldo, y confirma con el usuario que entiende que se pierden los cambios."
+  },
+  {
+    "id": "sql-destructivo-sin-where",
+    "pattern": "\\b(DROP\\s+(TABLE|DATABASE)|TRUNCATE\\s+TABLE|DELETE\\s+FROM\\s+[a-zA-Z_.\"`]+\\s*;)",
+    "reason": "BLOQUEADO — sentencia SQL destructiva o DELETE sin WHERE. No la ejecutes. Propon primero un SELECT que cuente las filas afectadas, una clausula WHERE acotada, y una copia de seguridad de la tabla."
+  }
+]
