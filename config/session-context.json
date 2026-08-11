@@ -1,0 +1,8 @@
+{
+  "rama": true,
+  "cambiosSinCommitear": true,
+  "presupuestoClaudeMd": {
+    "activo": true,
+    "limiteLineas": 200
+  }
+}
