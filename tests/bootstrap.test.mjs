@@ -15,14 +15,19 @@ function ajustes(destino) {
   return JSON.parse(readFileSync(path.join(destino, '.claude', 'settings.json'), 'utf8'));
 }
 
-test('cablea los tres hooks con rutas absolutas al harness', () => {
+test('cablea los hooks con rutas absolutas al harness', () => {
   const destino = destinoLimpio();
   const r = ejecutarHook(SCRIPT, undefined, { args: [destino] });
   assert.equal(r.code, 0, r.stderr);
 
   const config = ajustes(destino);
-  assert.deepEqual(Object.keys(config.hooks).sort(), ['PreCompact', 'PreToolUse', 'SessionStart']);
-  assert.equal(config.hooks.PreToolUse[0].matcher, 'Bash');
+  assert.deepEqual(Object.keys(config.hooks).sort(), [
+    'PreCompact',
+    'PreToolUse',
+    'SessionEnd',
+    'SessionStart',
+  ]);
+  for (const grupo of config.hooks.PreToolUse) assert.equal(grupo.matcher, 'Bash');
 
   for (const entradas of Object.values(config.hooks)) {
     for (const grupo of entradas) {
@@ -106,4 +111,17 @@ test('remove quita solo lo del harness y poda lo que queda vacio', () => {
 test('remove sobre un proyecto sin ajustes no rompe', () => {
   const r = ejecutarHook(SCRIPT, undefined, { args: ['--remove', destinoLimpio()] });
   assert.equal(r.code, 0);
+});
+
+test('se niega a instalarse sobre el propio harness', () => {
+  const r = ejecutarHook(SCRIPT, undefined, { args: [RAIZ] });
+  assert.notEqual(r.code, 0);
+  assert.match(r.stderr, /sobre si mismo/);
+
+  // La plantilla del comando conserva sus rutas relativas: es la unica fuente del texto.
+  const plantilla = readFileSync(
+    path.join(RAIZ, '.claude', 'commands', 'harness-skills.md'),
+    'utf8',
+  );
+  assert.match(plantilla, /node scripts\/detect\.mjs/);
 });

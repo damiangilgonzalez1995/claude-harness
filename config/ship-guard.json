@@ -1,0 +1,5 @@
+{
+  "activo": true,
+  "sinCommitear": "BLOQUEADO — estas dejando la rama \"{rama}\" con cambios sin commitear. No ejecutes el comando: haz commit primero, o guarda el trabajo con git stash si de verdad quieres cambiar de contexto. No abandones el diff.",
+  "sinSubir": "BLOQUEADO — la rama \"{rama}\" tiene {commits} commit(s) sin subir. No ejecutes el comando: haz push primero, o dilo en voz alta si es intencionado. Un commit que solo existe en local es trabajo que nadie mas puede ver."
+}

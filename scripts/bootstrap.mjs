@@ -16,6 +16,16 @@ const argumentos = process.argv.slice(2);
 const quitar = argumentos[0] === '--remove';
 const destino = (quitar ? argumentos[1] : argumentos[0]) ?? process.cwd();
 
+// El harness no se instala sobre si mismo: sobrescribiria la plantilla del comando con sus
+// propias rutas absolutas y se quedaria sin fuente relativa.
+if (path.resolve(destino).replace(/\\/g, '/') === HARNESS) {
+  process.stderr.write(
+    'Este es el propio harness: no se instala sobre si mismo.\n' +
+      'Su cableado local ya vive en .claude/settings.json. Indica otro proyecto destino.\n',
+  );
+  process.exit(1);
+}
+
 const DIR_CLAUDE = path.join(destino, '.claude');
 const RUTA_AJUSTES = path.join(DIR_CLAUDE, 'settings.json');
 const RUTA_COMANDO = path.join(DIR_CLAUDE, 'commands', 'harness-skills.md');
@@ -24,12 +34,15 @@ const RUTA_COMANDO = path.join(DIR_CLAUDE, 'commands', 'harness-skills.md');
 const HOOKS = [
   { evento: 'SessionStart', script: 'session-start.mjs', matcher: null },
   { evento: 'PreToolUse', script: 'danger-guard.mjs', matcher: 'Bash' },
+  { evento: 'PreToolUse', script: 'ship-guard.mjs', matcher: 'Bash' },
   { evento: 'PreCompact', script: 'compact-checkpoint.mjs', matcher: null },
+  // Los dos momentos en que se pierde el contexto: al compactar y al cerrar.
+  { evento: 'SessionEnd', script: 'compact-checkpoint.mjs', matcher: null },
 ];
 
 // Firma que identifica una entrada puesta por este harness, independientemente de donde
 // este clonado: asi un clon movido de sitio se migra en vez de duplicarse.
-const FIRMA = /hooks[\\/](session-start|danger-guard|compact-checkpoint)\.mjs/;
+const FIRMA = /hooks[\\/](session-start|danger-guard|ship-guard|compact-checkpoint)\.mjs/;
 
 // Las skills de proceso definen la forma de trabajar, no el stack: van siempre, en todo
 // proyecto, y al margen de las que se sugieran por deteccion.
@@ -136,7 +149,7 @@ try {
 
   process.stdout.write(
     `Harness instalado en ${destino}\n` +
-      `- 3 hooks cableados en .claude/settings.json\n` +
+      `- ${HOOKS.length} hooks cableados en .claude/settings.json\n` +
       `- ${proceso.length} skills de proceso instaladas en .claude/skills\n` +
       `- comando /harness-skills disponible\n` +
       'Abre una sesion nueva de Claude Code ahi para que se carguen los hooks.\n',

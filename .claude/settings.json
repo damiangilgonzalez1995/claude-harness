@@ -19,9 +19,28 @@
             "command": "node \"C:/Users/Usuario/Documents/GitHub/claude-harness/hooks/danger-guard.mjs\""
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/Users/Usuario/Documents/GitHub/claude-harness/hooks/ship-guard.mjs\""
+          }
+        ]
       }
     ],
     "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/Users/Usuario/Documents/GitHub/claude-harness/hooks/compact-checkpoint.mjs\""
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
       {
         "hooks": [
           {
