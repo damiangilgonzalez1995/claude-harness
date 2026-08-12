@@ -1,7 +1,13 @@
 # claude-harness
 
+![Una torre de bloques en construccion, rodeada de andamios. Tres operarios trabajan en ella: uno coloca una pieza nueva arriba, otro levanta una senal de stop ante un bloque que se sale de sitio, y un tercero anota en el suelo.](docs/img/portada.png)
+
 Un arnes para Claude Code: codigo que se engancha a tu asistente para que trabaje mejor en tus
 proyectos, sin que tengas que repetirle lo mismo cada dia.
+
+Los tres operarios de la imagen son los tres tipos de hook que instala. Uno **aporta** algo
+nuevo, otro **bloquea** lo que se sale de sitio, y otro **anota** lo que no debe perderse. El
+andamio no construye la torre: la sostiene mientras se construye.
 
 ## Que problema resuelve
 
