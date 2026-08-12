@@ -52,14 +52,70 @@ comando: haz commit primero, o guarda el trabajo con git stash si de verdad quie
 de contexto. No abandones el diff.
 ```
 
-**4. Antes de perder el contexto, se le recuerda que guarde lo importante** en disco: que
-decidio, por que, y que estaba haciendo. Lo que se escribe en un fichero sobrevive; lo que solo
-estaba en la conversacion, no.
+**4. Antes de perder el contexto, se le recuerda que guarde lo importante** en
+`docs/worklog/<fecha>.md`: que decidio, por que, y que estaba haciendo. Lo que se escribe en un
+fichero sobrevive; lo que solo estaba en la conversacion, no.
+
+Ese directorio es la unica convencion que impone el arnes. Si no existe, el agente lo crea. Y
+si el turno fue de solo lectura, no escribe nada: un registro de un turno sin cambios es ruido.
 
 Ademas instala **skills**: instrucciones especializadas que el agente carga cuando le hacen
 falta. Las de proceso van siempre; las de tecnologia solo si tu proyecto las necesita.
 
-## Instalarlo en un proyecto
+---
+
+# Instalacion rapida: pidele a Claude que lo haga
+
+Abre Claude Code en tu proyecto y pegale esto tal cual:
+
+```
+Instala este arnes en mi proyecto siguiendo su README:
+https://github.com/damiangilgonzalez1995/claude-harness
+```
+
+Claude leera las instrucciones de la seccion siguiente y lo dejara listo. Despues **cierra
+Claude Code y vuelve a abrirlo**: los hooks solo se cargan al arrancar la sesion.
+
+## Instrucciones para el agente que instala esto
+
+> Esta seccion va dirigida a Claude. Si te han pasado la URL de este repositorio para que
+> instales el arnes, haz exactamente estos pasos y nada mas.
+
+1. **Clona el arnes fuera del proyecto del usuario.** No lo metas dentro de su repositorio: es
+   una herramienta, no una dependencia suya.
+
+   ```bash
+   git clone https://github.com/damiangilgonzalez1995/claude-harness.git ~/claude-harness
+   ```
+
+   En Windows usa una ruta con barras normales, por ejemplo
+   `C:/Users/<usuario>/claude-harness`.
+
+2. **Ejecuta el instalador contra el proyecto del usuario.** Es idempotente y preserva los
+   hooks que ya tuviera:
+
+   ```bash
+   node ~/claude-harness/scripts/bootstrap.mjs <ruta-del-proyecto>
+   ```
+
+3. **Crea el directorio del worklog** si no existe, porque el hook de checkpoint escribira ahi:
+
+   ```bash
+   mkdir -p <ruta-del-proyecto>/docs/worklog
+   ```
+
+4. **Comprueba lo que ha quedado** y enseñaselo al usuario: los cinco hooks en
+   `.claude/settings.json`, las 12 skills de proceso en `.claude/skills/`, y el comando
+   `/harness-skills`.
+
+5. **Dile que cierre y vuelva a abrir Claude Code**, porque los hooks se leen al arrancar la
+   sesion. Y dile que despues ejecute `/harness-skills`, que detectara su stack y le propondra
+   las skills de tecnologia que encajen.
+
+No instales skills de stack por tu cuenta en este paso: esa eleccion se hace con
+`/harness-skills` y necesita la confirmacion del usuario.
+
+## Instalarlo a mano
 
 Clona el arnes una vez, donde quieras:
 
@@ -283,7 +339,7 @@ catalog/
   skills/                  las 264 skills de stack
   LICENSE-rsc-harness      licencia del catalogo ajeno
 tests/                     65 tests, node --test, sin dependencias
-docs/                      disenos, planes y el guion de clase
+docs/superpowers/          los disenos y planes con los que se construyo esto
 ```
 
 Tests: `npm test`. Sin dependencias de terceros, ni en produccion ni en desarrollo.
